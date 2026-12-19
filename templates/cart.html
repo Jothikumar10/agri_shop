@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <div class="page-header reveal">
+        <h2 class="section-title">
+            <span class="section-title-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+            <span>Your Shopping Cart</span>
+        </h2>
+        {% if cart_items %}
+        <a href="{{ url_for('user_dashboard') }}" class="btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+        </a>
+        {% endif %}
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-layout">
+
+        <div class="table-card reveal">
+            <div class="table-responsive">
+                <table class="modern-table stack-mobile">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td class="cell-primary" data-label="Product">
+                                <div class="item-cell">
+                                    <img class="item-thumb"
+                                         src="{{ url_for('static', filename='uploads/' + item.image) }}"
+                                         alt="{{ item.name }}" data-en-alt="{{ item.name|e }}" data-ta-alt="{{ item.name_ta|default(item.name, true)|e }}">
+                                    <div>
+                                        <div class="product-name" data-en="{{ item.name|e }}" data-ta="{{ item.name_ta|default(item.name, true)|e }}" style="font-weight: 700; color: var(--primary-deep);">{{ item.name }}</div>
+                                        <div style="font-size: 0.76rem; color: var(--text-subtle);">ID: {{ item._id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td data-label="Price" style="font-weight: 600; color: var(--text-muted);">₹{{ item.price }}</td>
+
+                            <td data-label="Quantity">
+                                <form action="{{ url_for('update_cart', product_id=item._id) }}" method="POST" class="qty-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="qty-input">
+                                    <input type="hidden" name="action" value="update">
+                                    <button type="submit" class="btn-secondary btn-icon" title="Update Quantity">
+                                        <i class="fa-solid fa-rotate"></i>
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td data-label="Total" style="font-weight: 800; color: var(--primary); font-family: var(--font-display);">₹{{ item.total }}</td>
+
+                            <td data-label="Remove">
+                                <form action="{{ url_for('update_cart', product_id=item._id) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <button type="submit" class="btn-danger btn-icon" title="Remove">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="glass-card glass-card-accent summary-card tilt-card reveal" data-tilt="4">
+            <h3 style="padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); font-size: 1.2rem; color: var(--primary-deep);">
+                <i class="fa-solid fa-receipt" style="color: var(--primary); margin-right: 8px;"></i>Order Summary
+            </h3>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong style="color: var(--text);">₹{{ total }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Shipping</span>
+                <strong style="color: var(--primary);">Free</strong>
+            </div>
+
+            <div class="summary-total">
+                <span>Grand Total</span>
+                <span>₹{{ total }}</span>
+            </div>
+
+            <a href="{{ url_for('payment') }}" class="btn-primary btn-lg btn-block">
+                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <div style="text-align: center; margin-top: 14px; font-size: 0.8rem; color: var(--text-subtle);">
+                <i class="fa-solid fa-lock" style="color: var(--primary);"></i> Secure Checkout
+            </div>
+        </aside>
+
+    </div>
+
+    {% else %}
+    <div class="empty-state reveal">
+        <div class="empty-state-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+        <h3>Your cart is currently empty</h3>
+        <p>Looks like you haven't added any agriculture products yet.</p>
+        <a href="{{ url_for('user_dashboard') }}" class="btn-primary btn-lg">
+            <i class="fa-solid fa-store"></i> Start Shopping
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

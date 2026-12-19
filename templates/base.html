@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-language="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f5132">
+    <title>AgroNest - Industrial Agriculture Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="bg-scene" aria-hidden="true">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <nav class="site-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <span class="logo-badge"><i class="fa-solid fa-leaf"></i></span>
+                <span>AgroNest</span>
+            </a>
+
+            {% if session.role != 'admin' %}
+            <form action="{{ url_for('user_dashboard') }}" method="GET" class="nav-search">
+                <input type="text" name="q" placeholder="Search seeds, tools..." value="{{ request.args.get('q', '') }}">
+                <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            {% else %}
+            <div class="nav-search-spacer"></div>
+            {% endif %}
+
+            <div class="nav-right">
+                <div class="language-switcher" aria-label="Language selector">
+                    <button type="button" class="lang-btn active" data-lang="en">English</button>
+                    <span class="lang-separator">|</span>
+                    <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+                </div>
+
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="nav-links" id="navLinks">
+                {% if session.user %}
+                    {% if session.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                            <i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span>
+                        </a>
+                        <a href="{{ url_for('admin_orders') }}" class="nav-item">
+                            <i class="fa-solid fa-clipboard-list"></i> <span>Orders</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('user_dashboard') }}" class="nav-item">
+                            <i class="fa-solid fa-store"></i> <span>Shop</span>
+                        </a>
+                        <a href="{{ url_for('my_orders') }}" class="nav-item">
+                            <i class="fa-solid fa-box-open"></i> <span>Orders</span>
+                        </a>
+                        <a href="{{ url_for('cart') }}" class="nav-item">
+                            <i class="fa-solid fa-cart-shopping"></i> <span>Cart</span>
+                        </a>
+                        <a href="{{ url_for('predict') }}" class="nav-item">
+                            <i class="fa-solid fa-microscope"></i> <span>Predict</span>
+                        </a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="nav-item nav-item-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-item">
+                        <i class="fa-solid fa-user"></i> <span>Login</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="toast-stack" role="status" aria-live="polite">
+            {% for msg in messages %}
+            <div class="flash-toast">
+                <i class="fa-solid fa-circle-info flash-icon"></i>
+                <div class="flash-text">{{ msg }}</div>
+                <button type="button" class="flash-close" aria-label="Dismiss notification">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span class="footer-brand"><i class="fa-solid fa-leaf"></i> AgroNest</span>
+            <span>&copy; 2026 AgroNest Industrial Solutions. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/motion.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+</body>
+</html>

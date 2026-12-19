@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+    <div class="page-header reveal">
+        <h2 class="section-title">
+            <span class="section-title-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            <span>My Order History</span>
+        </h2>
+        <a href="{{ url_for('user_dashboard') }}" class="btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Back to Shop
+        </a>
+    </div>
+
+    {% if orders %}
+    <div class="table-card reveal">
+        <div class="table-responsive">
+            <table class="modern-table stack-mobile">
+                <thead>
+                    <tr>
+                        <th>Order Date</th>
+                        <th>Items Purchased</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="cell-primary" data-label="Order Date">
+                            <div style="font-weight: 700; color: var(--primary-deep); margin-bottom: 3px;">
+                                {{ order.date.strftime('%b %d, %Y') }}
+                            </div>
+                            <div style="font-size: 0.78rem; color: var(--text-subtle);">
+                                <i class="fa-regular fa-clock"></i> {{ order.date.strftime('%I:%M %p') }}
+                            </div>
+                        </td>
+
+                        <td data-label="Items Purchased">
+                            <ul class="order-items-list">
+                                {% for item in order['items'] %}
+                                <li>
+                                    <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 0.8rem;"></i>
+                                    <strong class="product-name" data-en="{{ item.product_name|e }}" data-ta="{{ item.product_name_ta|default(item.product_name, true)|e }}">{{ item.product_name }}</strong>
+                                    <span class="qty-pill">Qty: {{ item.quantity }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+
+                        <td data-label="Total Amount">
+                            <span style="font-size: 1.08rem; font-weight: 800; color: var(--primary); font-family: var(--font-display);">
+                                ₹{{ order.total_amount }}
+                            </span>
+                        </td>
+
+                        <td data-label="Status">
+                            <span class="status-badge">
+                                <i class="fa-solid fa-check"></i> {{ order.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state reveal">
+        <div class="empty-state-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+        <h3>No orders found</h3>
+        <p>You haven't placed any orders yet.</p>
+        <a href="{{ url_for('user_dashboard') }}" class="btn-primary btn-lg">
+            <i class="fa-solid fa-store"></i> Start Shopping
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

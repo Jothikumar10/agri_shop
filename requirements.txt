@@ -1,0 +1,11 @@
+Flask>=2.3
+pymongo>=4.5
+werkzeug>=2.3
+python-dotenv>=1.0
+APScheduler>=3.10
+twilio>=8.10
+ultralytics>=8.0
+opencv-python-headless>=4.8
+Pillow>=10.0
+
+deep-translator>=1.11.4

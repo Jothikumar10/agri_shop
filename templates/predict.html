@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+    <div class="page-header-center reveal">
+        <span class="eyebrow"><i class="fa-solid fa-microchip"></i> YOLOv8 Vision AI</span>
+        <div>
+            <h2 class="section-title">
+                <span class="section-title-icon"><i class="fa-solid fa-microscope"></i></span>
+                <span>Plant Disease Predictor</span>
+            </h2>
+        </div>
+        <p class="section-subtitle">
+            Upload an image of a plant leaf to automatically detect diseases using our advanced AI model.
+        </p>
+    </div>
+
+    {% if predicted_image %}
+    <div class="glass-card glass-card-accent reveal" style="margin-bottom: 36px;">
+        <div class="page-header" style="margin-bottom: 22px; justify-content: center;">
+            <h3 class="section-title" style="font-size: 1.45rem;">
+                <i class="fa-solid fa-chart-simple" style="color: var(--primary);"></i> Analysis Results
+            </h3>
+        </div>
+
+        <div class="predict-grid">
+            <div class="predict-image-card tilt-card" data-tilt="5">
+                <span class="predict-image-label"><i class="fa-regular fa-image"></i> Original Upload</span>
+                <div class="predict-image-frame">
+                    <img src="{{ url_for('static', filename='predictions/' + original_image) }}" alt="Original Upload">
+                </div>
+            </div>
+
+            <div class="predict-image-card is-ai tilt-card" data-tilt="5">
+                <span class="predict-image-label"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Detection</span>
+                <div class="predict-image-frame">
+                    <img src="{{ url_for('static', filename='predictions/' + predicted_image) }}" alt="AI Detection">
+                </div>
+            </div>
+        </div>
+
+        <div class="detections-box">
+            <h4><i class="fa-solid fa-notes-medical" style="color: var(--accent); margin-right: 8px;"></i>Detected Conditions:</h4>
+            {% if detections %}
+                <ul class="detection-list">
+                {% for disease in detections %}
+                    <li class="detection-item">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>{{ disease }}</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <div class="healthy-banner">
+                    <i class="fa-solid fa-leaf"></i>
+                    <span>No diseases detected. The plant appears healthy!</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center; margin-top: 26px;">
+            <a href="{{ url_for('predict') }}" class="btn-secondary btn-lg">
+                <i class="fa-solid fa-rotate-right"></i> Analyze Another Image
+            </a>
+        </div>
+    </div>
+
+    {% if recommended_products %}
+    <section class="recommendations-section reveal" style="margin-bottom: 42px;">
+        <div class="page-header" style="margin-bottom: 20px;">
+            <div>
+                <span class="eyebrow">
+                    <i class="fa-solid {{ 'fa-prescription-bottle-medical' if has_disease_detection else 'fa-shield-heart' }}"></i>
+                    {% if has_disease_detection %}Disease-Matched Treatments{% else %}Preventive Crop Care{% endif %}
+                </span>
+                <div>
+                    <h3 class="section-title" style="font-size: 1.55rem;">
+                        <span class="section-title-icon">
+                            <i class="fa-solid {{ 'fa-kit-medical' if has_disease_detection else 'fa-seedling' }}"></i>
+                        </span>
+                        <span>{% if has_disease_detection %}Recommended Products for Detected Disease{% else %}Recommended Care Products{% endif %}</span>
+                    </h3>
+                </div>
+                <p class="section-subtitle">
+                    {% if has_disease_detection %}
+                        Matched products selected to treat and protect against the detected condition.
+                    {% else %}
+                        Keep your crops strong and disease-free with these preventive care products.
+                    {% endif %}
+                </p>
+            </div>
+            {% if has_disease_detection and detected_diseases %}
+            <a href="{{ url_for('user_dashboard', q=detected_diseases[0]) }}" class="btn-secondary btn-sm">
+                <i class="fa-solid fa-store"></i> View All Matching
+            </a>
+            {% else %}
+            <a href="{{ url_for('user_dashboard') }}" class="btn-secondary btn-sm">
+                <i class="fa-solid fa-store"></i> View All Products
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="product-grid">
+            {% for product in recommended_products %}
+            <article class="product-card tilt-card reveal" data-tilt="6">
+                <div class="product-img-wrapper">
+                    {% if product.category %}
+                    <span class="category-chip">{{ product.category }}</span>
+                    {% endif %}
+                    <img src="{{ url_for('static', filename='uploads/' + product.image) }}"
+                         alt="{{ product.name }}"
+                         data-en-alt="{{ product.name|e }}"
+                         data-ta-alt="{{ product.name_ta|default(product.name, true)|e }}">
+                </div>
+
+                <div class="product-info">
+                    {% if product.matched_diseases %}
+                    <div class="disease-tags">
+                        {% for d in product.matched_diseases[:2] %}
+                        <span class="disease-tag"><i class="fa-solid fa-bullseye"></i> {{ d }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="product-title product-name"
+                         data-en="{{ product.name|e }}"
+                         data-ta="{{ product.name_ta|default(product.name, true)|e }}">{{ product.name }}</div>
+
+                    <div class="product-desc product-description"
+                         title="{{ product.description|e }}"
+                         data-en="{{ product.description|e }}"
+                         data-ta="{{ product.description_ta|default(product.description, true)|e }}">
+                        {{ product.description }}
+                    </div>
+
+                    <div class="product-price-row">
+                        <div class="product-price">₹{{ product.price }}</div>
+                        {% if product.size %}
+                        <span class="size-pill">{{ product.size }}</span>
+                        {% endif %}
+                    </div>
+
+                    <form action="{{ url_for('add_to_cart', product_id=product._id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn-add-cart">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    <div class="glass-card upload-panel tilt-card reveal" data-tilt="4">
+        <h3 style="margin-bottom: 18px; color: var(--primary-deep); font-size: 1.3rem;">
+            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary); margin-right: 8px;"></i>Upload Leaf Image
+        </h3>
+
+        <form method="POST" enctype="multipart/form-data" id="predictForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label class="dropzone" id="leafDropzone" for="leafInput">
+                <input type="file" name="image" id="leafInput" accept="image/png, image/jpeg, image/jpg" required>
+                <div class="scan-beam" aria-hidden="true"></div>
+                <img id="leafPreview" class="dropzone-preview" alt="Preview">
+                <div class="dropzone-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <p style="font-weight: 700; color: var(--primary-deep); margin-bottom: 4px;">Drop leaf photo here or click to browse</p>
+                <p style="font-size: 0.82rem; color: var(--text-subtle);">Supported formats: JPG, JPEG, PNG</p>
+                <div class="dropzone-filename" id="leafFilename"></div>
+            </label>
+
+            <button type="submit" class="btn-primary btn-lg btn-block">
+                <i class="fa-solid fa-robot"></i> Run AI Analysis
+            </button>
+        </form>
+
+        <div class="predict-features">
+            <div class="predict-feature-chip">
+                <i class="fa-solid fa-bolt"></i> Fast YOLO Scan
+            </div>
+            <div class="predict-feature-chip">
+                <i class="fa-solid fa-shield-halved"></i> Image Verified
+            </div>
+            <div class="predict-feature-chip">
+                <i class="fa-solid fa-bell"></i> SMS Alerts
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

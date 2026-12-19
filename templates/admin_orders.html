@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+    <div class="page-header reveal">
+        <h2 class="section-title">
+            <span class="section-title-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+            <span>Customer Orders</span>
+        </h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    {% if orders %}
+    <div class="table-card reveal">
+        <div class="table-responsive">
+            <table class="modern-table stack-mobile">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Ordered Items</th>
+                        <th>Total Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="cell-primary" data-label="Customer">
+                            <div class="item-cell">
+                                <div class="avatar-chip"><i class="fa-solid fa-user"></i></div>
+                                <span style="font-weight: 700; color: var(--primary-deep);">{{ order.username }}</span>
+                            </div>
+                        </td>
+
+                        <td data-label="Ordered Items">
+                            <ul class="order-items-list">
+                                {% for item in order['items'] %}
+                                <li>
+                                    <i class="fa-solid fa-box-open" style="color: var(--primary); font-size: 0.8rem;"></i>
+                                    <span class="product-name" data-en="{{ item.product_name|e }}" data-ta="{{ item.product_name_ta|default(item.product_name, true)|e }}">{{ item.product_name }}</span>
+                                    <span class="qty-pill">Qty: {{ item.quantity }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+
+                        <td data-label="Total Amount">
+                            <span style="font-size: 1.06rem; font-weight: 800; color: var(--primary); font-family: var(--font-display);">
+                                ₹{{ order.total_amount }}
+                            </span>
+                        </td>
+
+                        <td data-label="Date">
+                            <div style="font-weight: 600; color: var(--text);">{{ order.date.strftime('%Y-%m-%d') }}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-subtle);">{{ order.date.strftime('%H:%M %p') }}</div>
+                        </td>
+
+                        <td data-label="Status">
+                            <span class="status-badge">
+                                <i class="fa-solid fa-check"></i> PAID
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state reveal">
+        <div class="empty-state-icon"><i class="fa-solid fa-folder-open"></i></div>
+        <p>No orders have been placed yet.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

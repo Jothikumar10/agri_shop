@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero-section tilt-card reveal" data-tilt="4">
+    <div class="hero-content">
+        <span class="eyebrow"><i class="fa-solid fa-seedling"></i> AgroNest Store</span>
+        <h1>Quality Agriculture Products</h1>
+        <p>Seeds, Fertilizers, and Tools delivered to your farm.</p>
+        <div class="hero-actions">
+            <a href="#products-section" class="btn-primary btn-lg">
+                <i class="fa-solid fa-store"></i> Shop
+            </a>
+            <a href="{{ url_for('predict') }}" class="btn-secondary btn-lg" style="background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.34); backdrop-filter: blur(10px);">
+                <i class="fa-solid fa-microscope"></i> Predict
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-floating-badge">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <div>
+            <strong>AI Detection</strong>
+            <span>28+ Leaf Classes</span>
+        </div>
+    </div>
+</section>
+
+<div class="container" id="products-section">
+    <div class="page-header reveal">
+        <h2 class="section-title">
+            <span class="section-title-icon"><i class="fa-solid fa-seedling"></i></span>
+            <span>Latest Products</span>
+        </h2>
+        {% if search_query %}
+            <a href="{{ url_for('user_dashboard') }}" class="btn-danger btn-sm">
+                <i class="fa-solid fa-xmark"></i> Clear Search: "{{ search_query }}"
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card tilt-card reveal" data-tilt="7">
+            <div class="product-img-wrapper">
+                {% if product.category %}
+                <span class="category-chip">{{ product.category }}</span>
+                {% endif %}
+                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}" data-en-alt="{{ product.name|e }}" data-ta-alt="{{ product.name_ta|default(product.name, true)|e }}">
+            </div>
+
+            <div class="product-info">
+                <div class="product-title product-name" data-en="{{ product.name|e }}" data-ta="{{ product.name_ta|default(product.name, true)|e }}">{{ product.name }}</div>
+
+                <div class="product-desc product-description" title="{{ product.description|e }}" data-en="{{ product.description|e }}" data-ta="{{ product.description_ta|default(product.description, true)|e }}">
+                    {{ product.description }}
+                </div>
+
+                <div class="product-price-row">
+                    <div class="product-price">₹{{ product.price }}</div>
+                    {% if product.size %}
+                    <span class="size-pill">{{ product.size }}</span>
+                    {% endif %}
+                </div>
+
+                <form action="{{ url_for('add_to_cart', product_id=product._id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-add-cart">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                </form>
+            </div>
+        </article>
+        {% else %}
+            <div class="empty-state reveal">
+                <div class="empty-state-icon"><i class="fa-solid fa-box-open"></i></div>
+                <p>No products found matching your search.</p>
+                <a href="{{ url_for('user_dashboard') }}" class="btn-primary">
+                    <i class="fa-solid fa-border-all"></i> View All Products
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination reveal">
+        {% if page > 1 %}
+            <a href="{{ url_for('user_dashboard', page=page-1, q=search_query) }}">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </a>
+        {% endif %}
+
+        <span class="page-current">Page {{ page }} of {{ total_pages }}</span>
+
+        {% if page < total_pages %}
+            <a href="{{ url_for('user_dashboard', page=page+1, q=search_query) }}">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
